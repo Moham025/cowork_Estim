@@ -6,6 +6,7 @@ customtkinter
 
 # Serveur API (intégration Flutter)
 fastapi
+python-multipart
 uvicorn[standard]
 
 # Traitement Excel (partagé)
