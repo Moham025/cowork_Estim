@@ -25,11 +25,13 @@ _dir = os.path.dirname(os.path.abspath(__file__))
 if _dir not in sys.path:
     sys.path.insert(0, _dir)
 
+from typing import List
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import StreamingResponse
 import uvicorn
 
 from new_estim_engine import compute_all
+import armature_engine
 import math
 
 # ─── Config ──────────────────────────────────────────────────────────────────
@@ -90,6 +92,24 @@ async def process_file(file: UploadFile = File(...)):
         raise HTTPException(status_code=422, detail=f"{exc}\n{traceback.format_exc()}")
 
     return {"timestamp": ts, "outputs": result["outputs"]}
+
+
+@app.post("/process-armature")
+async def process_armature(files: List[UploadFile] = File(...)):
+    try:
+        all_lines = []
+        for file in files:
+            content = await file.read()
+            text = content.decode('utf-8', errors='ignore')
+            lines = text.splitlines()
+            all_lines.extend(lines)
+            
+        result = armature_engine.process_armature_csv_lines(all_lines)
+        return {"status": "ok", "data": result}
+        
+    except Exception as exc:
+        import traceback
+        raise HTTPException(status_code=422, detail=f"{exc}\n{traceback.format_exc()}")
 
 
 # ─── Cache ───────────────────────────────────────────────────────────────────
